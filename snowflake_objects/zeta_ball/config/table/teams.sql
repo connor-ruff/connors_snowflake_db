@@ -8,10 +8,14 @@ CREATE TABLE IF NOT EXISTS CONFIG.TEAMS(
     FIRST_LOAD_DT TIMESTAMP_NTZ(9) DEFAULT CURRENT_TIMESTAMP(9)
 );
 
-TRUNCATE TABLE CONFIG.TEAMS; 
-
-INSERT INTO CONFIG.TEAMS (LEAGUE_START_YEAR, LEAGUE_MEMBER_SID, YAHOO_TEAM_ID)
-VALUES 
+-- Idempotent seed: keyed on season + YAHOO_TEAM_ID so existing rows (and their TEAM_SIDs) are never
+-- recreated. Do NOT TRUNCATE this table: fact tables store TEAM_SID, and a reload hands out new SIDs
+-- from TEAM_SEQ, orphaning historical rows. Matched rows are left untouched (YAHOO_TEAM_NAME is
+-- refreshed by CONFIG.WALTER_REFRESH_TEAMS).
+MERGE INTO CONFIG.TEAMS T
+USING (
+    SELECT column1 AS LEAGUE_START_YEAR, column2 AS LEAGUE_MEMBER_SID, column3 AS YAHOO_TEAM_ID
+    FROM VALUES
 (2025, 1, 1), -- Dylan
 (2025, 2, 2), -- Quan
 (2025, 3, 3), -- Walter
@@ -50,8 +54,10 @@ VALUES
 (2026, 16, 16), -- Michael
 (2026, 17, 17), -- Riley
 (2026, 18, 18) -- Matt
+) S
+ON T.LEAGUE_START_YEAR = S.LEAGUE_START_YEAR
+AND T.YAHOO_TEAM_ID = S.YAHOO_TEAM_ID
+WHEN NOT MATCHED THEN
+    INSERT (LEAGUE_START_YEAR, LEAGUE_MEMBER_SID, YAHOO_TEAM_ID)
+    VALUES (S.LEAGUE_START_YEAR, S.LEAGUE_MEMBER_SID, S.YAHOO_TEAM_ID)
 ;
-
-
-
-

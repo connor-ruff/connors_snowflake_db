@@ -1,4 +1,9 @@
-CREATE OR REPLACE PROCEDURE CONFIG.WALTER_REFRESH_WEEKLY_MATCHUPS()
+-- Optional args let you backfill/rerun a specific week: CALL CONFIG.WALTER_REFRESH_WEEKLY_MATCHUPS(2026, 3);
+-- With no args, season and week are derived from CONFIG.LEAGUES (the scheduled behavior).
+-- Drop the old no-arg signature so a zero-arg CALL isn't ambiguous between two overloads.
+DROP PROCEDURE IF EXISTS CONFIG.WALTER_REFRESH_WEEKLY_MATCHUPS();
+
+CREATE OR REPLACE PROCEDURE CONFIG.WALTER_REFRESH_WEEKLY_MATCHUPS(SEASON_IN FLOAT DEFAULT NULL, WEEK_IN FLOAT DEFAULT NULL)
 RETURNS STRING
 LANGUAGE JAVASCRIPT
 AS
@@ -37,6 +42,15 @@ try {
     result_set.next();
     current_season = result_set.getColumnValue('CURRENT_SEASON');
     current_week_number = result_set.getColumnValue('WEEK_DIFF');
+
+    // Explicit overrides (backfill). Season and week must be given together.
+    if ((SEASON_IN === null) !== (WEEK_IN === null)) {
+        throw new Error('Pass both SEASON_IN and WEEK_IN, or neither');
+    }
+    if (SEASON_IN !== null) {
+        current_season = Math.trunc(SEASON_IN);
+        current_week_number = Math.trunc(WEEK_IN);
+    }
 
     if (current_week_number < 1) {
         throw new Error('No completed week to pull yet (week ' + current_week_number + ')');
