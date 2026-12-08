@@ -44,10 +44,11 @@ try {
     current_week_number = result_set.getColumnValue('WEEK_DIFF');
 
     // Explicit overrides (backfill). Season and week must be given together.
-    if ((SEASON_IN === null) !== (WEEK_IN === null)) {
+    // Omitted/NULL args arrive in JS as undefined, so use loose (== null) checks
+    if ((SEASON_IN == null) !== (WEEK_IN == null)) {
         throw new Error('Pass both SEASON_IN and WEEK_IN, or neither');
     }
-    if (SEASON_IN !== null) {
+    if (SEASON_IN != null) {
         current_season = Math.trunc(SEASON_IN);
         current_week_number = Math.trunc(WEEK_IN);
     }
