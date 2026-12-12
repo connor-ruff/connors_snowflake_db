@@ -24,6 +24,7 @@ API = "https://api.frankfurter.dev/v1/{d}?base=USD&symbols={s}"
 
 def fetch_forex(date_input, currency_list):
     symbols = ",".join(currency_list)
+    date_input = str(date_input)[:10]  # tolerate timestamp strings; API needs YYYY-MM-DD
     r = requests.get(API.format(d=date_input, s=symbols), timeout=30)
     r.raise_for_status()
     resp = r.json()
