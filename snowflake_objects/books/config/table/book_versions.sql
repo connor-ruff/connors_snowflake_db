@@ -218,6 +218,7 @@ VALUES
 (13, 'ACX-BK_ACX0_511035', 'ACX-ROYALTY-EARNER', $$The Intern: A Dark Thriller (Brooke Walton, Book 3) (Unabridged)$$, 'Audio', 'EN'),
 (20, 'ACX-BK_ACX0_511229', 'ACX-ROYALTY-EARNER', $$Brooke Walton : Series 1-3 (Unabridged)$$, 'Audio', 'EN'),
 (24, 'ACX-BK_ACX0_537121', 'ACX-ROYALTY-EARNER', $$SOMEONE HAS TO CONFESS$$, 'Audio', 'EN'),
+(22, 'ACX-BK_ACX0_542097', 'ACX-ROYALTY-EARNER', $$FBI & CDC Thriller Series Books 1-3$$, 'Audio', 'EN'),
 
 (12, '9780466142759', 'ISBN', $$Rothaker$$, 'Audio', 'EN'),
 (11, '9780466411169', 'ISBN', $$Everett$$, 'Audio', 'EN'),
@@ -235,6 +236,7 @@ VALUES
 (2, '9798260818831', 'ISBN', $$Pretty Little Girls$$, 'Audio', 'EN'),
 (1, '9798260837054', 'ISBN', $$Numbers Killer, The$$, 'Audio', 'EN'),
 (24, '9780466823139', 'ISBN', $$SOMEONE HAS TO CONFESS$$, 'Audio', 'EN'),
+(22, '9780466446550', 'ISBN', $$FBI & CDC Medical Thriller Series Books 1-3$$, 'Audio', 'EN'),
 
 (8, 'CD1266808', 'SPOTIFY-DISPLAY-NUM', $$Ones They Buried, The$$, 'Audio', 'EN'),
 (15, 'CD2740978', 'SPOTIFY-DISPLAY-NUM', $$Only One Cure$$, 'Audio', 'EN'),
@@ -263,7 +265,8 @@ VALUES
 (6,'1230010207819', 'ISBN', $$VERDWENEN OP VAKANTIE$$, 'eBook', 'NL'),
 (7,'1230010211373', 'ISBN', $$MOORDEN UIT BOETE$$, 'eBook', 'NL'),
 (8,'1230010217085', 'ISBN', $$BEGRAVEN$$, 'eBook', 'NL'),
-(25, '9798145946482', 'ISBN', $$ONDER DE BOOM: EEN KERSTTHRILLER$$, 'Print', 'NL')
+(25, '9798145946482', 'ISBN', $$ONDER DE BOOM: EEN KERSTTHRILLER$$, 'Print', 'NL'),
+(25, '1990000148262', 'ISBN', $$ONDER DE BOOM, ONDER DE BOOM$$, 'eBook', 'NL')
 ;
 
 
