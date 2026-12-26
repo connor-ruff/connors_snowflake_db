@@ -159,12 +159,14 @@ WHERE
     (
         ROUND(S.TOTAL_PAYMENT_DUE, 2)
          <> 
-        (
-            ROUND(N.NET_SALES_ROYALTIES, 2) 
-            + ROUND(M.MEMBER_VALUE_ROYALTIES, 2) 
+
+        ROUND((
+            ROUND(N.NET_SALES_ROYALTIES, 10) 
+            + ROUND(M.MEMBER_VALUE_ROYALTIES, 10) 
 
             -- Allowing for null here
-            + ROUND(NVL(A.ADJUSTMENTS_AMOUNT_DUE, 0), 2))
+            + ROUND(NVL(A.ADJUSTMENTS_AMOUNT_DUE, 0), 10)
+        ),2)
     )
 ;
 $$,
