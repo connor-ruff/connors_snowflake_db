@@ -35,7 +35,8 @@ WITH ACX_UNIFIED_ROWS AS (
 )
 SELECT 
   A.ROYALTY_EARNER AS BOOK_VERSION_UNIQUE_ID,
-  'ACX-ROYALTY-EARNER' AS BOOK_VERSION_UNIQUE_ID_TYPE,
+  'ACX' AS BOOK_VERSION_SOURCE,
+  'Royalty Earner' AS BOOK_VERSION_UNIQUE_ID_TYPE,
    A.TITLE AS VERSION_TITLE,
 
    -- For ACX entries, the version language is always English
@@ -45,7 +46,8 @@ SELECT
    '(' ||
    '<BOOK_SID>, ' ||
    '\'' || A.ROYALTY_EARNER || '\', ' ||
-   '\'' || 'ACX-ROYALTY-EARNER' || '\', ' ||
+   '\'' || 'ACX' || '\', ' ||
+   '\'' || 'Royalty Earner' || '\', ' ||
    '$$' || A.TITLE || '$$, ' || 
    '\'' || 'Audio' || '\', ' ||
    '\'' || 'EN' || '\'' ||
@@ -53,6 +55,7 @@ SELECT
    AS DML_TEMPLATE
 FROM ACX_UNIFIED_ROWS A 
 LEFT JOIN CONFIG.BOOK_VERSIONS BV ON BV.BOOK_VERSION_UNIQUE_ID = A.ROYALTY_EARNER
+                                AND BV.BOOK_VERSION_SOURCE = 'ACX'
 WHERE BV.BOOK_VERSION_UNIQUE_ID IS NULL
 GROUP BY ALL 
 ;
