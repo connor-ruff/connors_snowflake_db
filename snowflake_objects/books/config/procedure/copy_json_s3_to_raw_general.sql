@@ -1,5 +1,6 @@
 -- Loads JSON files from a raw table's stage into that table (stage and file format come from SOURCE_TABLE_INFO).
--- Each element of a file's top-level array becomes one row. Only DP_ columns are populated for now.
+-- Each element of a file's top-level array becomes one row. The COPY fills the DP_ columns, then an UPDATE fills the
+-- other columns by pulling each CROSSWALK RAW_COLUMN_NAME key from DP_SOURCE_JSON_ROW into TARGET_COLUMN_NAME.
 --
 -- Waits for the pull's manifest (<stage>/manifest.json) to read
 -- SUCCESS, then truncates the table and reloads it from that manifest's run folder (<stage>/<run_id>/) only.
@@ -22,6 +23,7 @@ DECLARE
     v_attempts      NUMBER DEFAULT 0;
     v_run_id        VARCHAR;
     v_sql           VARCHAR;
+    v_set_list      VARCHAR;
 BEGIN
 
     v_run_id := COALESCE(:DP_RUN_ID, 'manual-' || CURRENT_TIMESTAMP()::VARCHAR);
@@ -97,6 +99,20 @@ PURGE = TRUE
 ';
 
     EXECUTE IMMEDIATE :v_sql;
+
+    -- GET_PATH also handles nested keys (e.g. a.b); a key missing from a row gives NULL
+    SELECT LISTAGG(TARGET_COLUMN_NAME || ' = GET_PATH(DP_SOURCE_JSON_ROW, ''' || RAW_COLUMN_NAME || ''')::VARCHAR', ', ')
+    INTO   :v_set_list
+    FROM   BOOKS.CONFIG.CROSSWALK
+    WHERE  RAW_TABLE_NAME = :RAW_TABLE_NAME
+      AND  COALESCE(IS_DP_COLUMN, FALSE) = FALSE
+      AND  RAW_COLUMN_NAME IS NOT NULL;
+
+    -- Every row is from this load (the table was truncated), so no WHERE clause
+    IF (v_set_list <> '') THEN
+        v_sql := 'UPDATE BOOKS.' || RAW_TABLE_NAME || ' SET ' || v_set_list;
+        EXECUTE IMMEDIATE :v_sql;
+    END IF;
 
     RETURN 'SUCCESS: COPY INTO BOOKS.' || RAW_TABLE_NAME || ' complete from run ' || v_source_run_id || '.';
 END;
