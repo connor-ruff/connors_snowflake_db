@@ -11,6 +11,7 @@
 --
 -- Arguments (the lambda reads them positionally: MODE, then INPUT_FIELD_1..5):
 --   MODE           'campaigns' | 'adsets' | 'ads'  : full snapshot of every status (incl. archived/deleted); no inputs
+--                  'creatives'                     : the account's ad creatives (text, media and link details); no inputs
 --                  'insights'                      : daily insights
 --                    INPUT_FIELD_1 = since (YYYY-MM-DD), INPUT_FIELD_2 = until (YYYY-MM-DD), INPUT_FIELD_3 = level
 --                    (account | campaign | adset | ad). All optional; defaults = last 30 days at ad level.
