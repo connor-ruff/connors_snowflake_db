@@ -30,6 +30,7 @@ CREATE SCHEMA IF NOT EXISTS BOOKS.INAUD;
 CREATE SCHEMA IF NOT EXISTS BOOKS.SPOT;
 CREATE SCHEMA IF NOT EXISTS BOOKS.IG;
 CREATE SCHEMA IF NOT EXISTS BOOKS.KOBO;
+CREATE SCHEMA IF NOT EXISTS BOOKS.META;
 
 
 
@@ -50,7 +51,7 @@ DECLARE
   -- ---------------------------- CONFIG ------------------------------------
   v_role          VARCHAR DEFAULT 'BOOKS_ADMIN';   -- role that will own everything
   v_database      VARCHAR DEFAULT 'BOOKS';
-  v_schemas       ARRAY   DEFAULT ARRAY_CONSTRUCT('RAW', 'CONFIG', 'KDP', 'RPT', 'ACX', 'INAUD', 'SPOT', 'IG', 'KOBO');
+  v_schemas       ARRAY   DEFAULT ARRAY_CONSTRUCT('RAW', 'CONFIG', 'KDP', 'RPT', 'ACX', 'INAUD', 'SPOT', 'IG', 'KOBO', 'META');
   v_object_types  ARRAY   DEFAULT ARRAY_CONSTRUCT('TABLE', 'VIEW', 'SEQUENCE', 'STAGE', 'FILE FORMAT', 'PROCEDURE', 'FUNCTION', 'TASK');
   
   -- What to do with existing privileges on current objects:
