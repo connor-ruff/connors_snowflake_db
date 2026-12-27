@@ -1,9 +1,12 @@
 -- Triggers lambda-meta-ads-api-to-sf (via API Gateway: POST /lambda-meta-ads-refresh), which pulls Jen's Meta Marketing API
--- data and drops raw JSON files in s3://connors-misc-blob-for-blobs/books/meta/<mode>/.
+-- data and drops raw JSON files in s3://connors-misc-blob-for-blobs/books/meta/<mode>/<run_id>/.
 --
--- ASYNCHRONOUS: the function returns 'STARTED' immediately (API Gateway cuts off at 29s, the pulls take longer). The lambda
--- keeps working in the background and writes <stem>_manifest.json to the same S3 folder LAST (status SUCCESS or FAILED, plus
--- the list of data files and row count). Poll for the manifest to know the pull is done; do NOT expect 'SUCCESS' back here.
+-- ASYNCHRONOUS: the function returns {"status": "STARTED", "run_id": ..., "manifest_key": ...} immediately (API Gateway
+-- cuts off at 29s, the pulls take longer). The manifest lives at a fixed path that each run overwrites:
+-- books/meta/<mode>/manifest.json (insights: manifest_<level>.json). It already reads IN_PROGRESS with this run_id when
+-- the call returns, and the lambda overwrites it LAST with SUCCESS (plus the list of data files and row count) or FAILED.
+-- Poll until it leaves IN_PROGRESS, with a timeout (~6 min): a lambda timeout or crash leaves it IN_PROGRESS. A run_id
+-- that differs from yours means a later run overwrote it.
 -- An invalid mode or bad input comes back as an error from this call, since it is validated before the worker starts.
 --
 -- Arguments (the lambda reads them positionally: MODE, then INPUT_FIELD_1..5):
@@ -18,7 +21,7 @@
 --   SELECT CONFIG.META_ADS_REFRESH_LAMBDA_TRIGGER('insights', '2026-12-01', '2026-12-11', 'ad', NULL, NULL);
 --
 -- Output files are bare JSON arrays of row objects (load with STRIP_OUTER_ARRAY = TRUE); match data files with
--- '.*_p[0-9]+[.]json$' so the manifests are skipped.
+-- '.*_p[0-9]+[.]json$' so the manifests are skipped. Older run folders are kept, so load only the files the manifest lists.
 CREATE OR REPLACE EXTERNAL FUNCTION CONFIG.META_ADS_REFRESH_LAMBDA_TRIGGER(
     MODE VARCHAR,
     INPUT_FIELD_1 VARCHAR,
