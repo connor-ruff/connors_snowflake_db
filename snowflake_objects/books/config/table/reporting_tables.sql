@@ -15,4 +15,9 @@ VALUES
     'RPT.DAILY_SALES_RPT_MATERIALIZER', 'RPT.DAILY_SALES_REPORT',
     'Daily royalties and units by book version and marketplace (KDP sales + KENP page reads)',
     1, TRUE
-);
+),
+(
+    'RPT.DAILY_AD_SPEND_REPORT_MATERIALIZER', 'RPT.DAILY_AD_SPEND_REPORT',
+    'Daily ad spend by book version',
+    1, TRUE
+)
